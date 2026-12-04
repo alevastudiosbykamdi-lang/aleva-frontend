@@ -133,11 +133,16 @@
   html {
     @apply font-sans;
     }
+
 }
 
 .brown-button{
-  @apply  bg-[#4B2D5D] px-3 py-2 rounded-lg text-white
+  @apply  bg-[#2c2825] px-2 py-1 text-sm text-white
 }
+.brown-card{
+  @apply  bg-[#f9f3ea] border border-[#d7cbbb]
+}
+
 .delete-button{
   @apply  bg-[#970000] flex items-center gap-1 px-2 py-1 rounded-lg text-white
 }
@@ -220,3 +225,8 @@ cursor: pointer;
 [data-sonner-toaster] {
   z-index: 999999 !important;
 }
+
+/* .brown-button{
+  background-color: #2c2825
+  padding:
+} */

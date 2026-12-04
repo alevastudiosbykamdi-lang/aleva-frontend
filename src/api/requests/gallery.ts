@@ -27,8 +27,8 @@ export const getAdminGallery = () => {
 export const createGalleryImage = (payload: {
   title: string;
   imageUrl: string;
-  imagePublicId: string;
-  category: "workshop" | "craftsmanship" | "completed_work";
+  imagePublicId?: string | null;
+  category: string;
   sortOrder: number;
   isPublished: boolean;
 }) => {

@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { authStorage, logout } from "@/lib/auth-storage";
 import { requestCode, verifyCode } from "@/api/requests/auth";
 import { toast, Toaster } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 type LoginView = "email" | "code";
 
@@ -43,6 +44,7 @@ const LogIn = () => {
       console.error("Failed to send login code:", error);
     },
   });
+  const navigate = useNavigate()
 
   const verifyCodeMutation = useMutation({
     mutationFn: verifyCode,
@@ -57,7 +59,8 @@ const LogIn = () => {
         return;
       }
       authStorage.setSession(response.data);
-      window.location.href = "/home";
+      // window.location.href = "/home";
+      navigate("/analytics")
     },
 
     onError: (error) => {

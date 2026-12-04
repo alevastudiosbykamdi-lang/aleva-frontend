@@ -1170,7 +1170,7 @@ export default function NewBlog() {
     <div className="flex flex-col justify-center">
       {/* Header */}
       <div className="sticky top-0 z-50">
-        <div className="flex justify-between py-4 gap-2 bg-[#F1F1F1]">
+        <div className="flex justify-between py-4 px-4 gap-2 bg-[#F1F1F1]">
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate("/content-management?tab=blog")}
@@ -1193,7 +1193,7 @@ export default function NewBlog() {
               </button>
 
               <button
-                className="py-2 px-8.5 text-white bg-[#186D0F] rounded-full"
+                className="py-2 px-8.5 text-white brown-button text-sm"
                 disabled={isSaving || isUploading}
                 onClick={() => handleSaveBlog("published")}
               >
@@ -1237,7 +1237,7 @@ export default function NewBlog() {
       {/* YouTube modal */}
       {showYoutubeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-xl p-6 w-full max-w-md flex flex-col gap-4 shadow-xl">
+          <div className="bg-[white] rounded-xl p-6 w-full max-w-md flex flex-col gap-4 shadow-xl">
             <p className="font-semibold text-base">Embed YouTube Video</p>
 
             <input

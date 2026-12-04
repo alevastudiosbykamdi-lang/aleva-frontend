@@ -24,3 +24,5 @@ export function formatDate(date?: string | null) {
       .slice(0, 2)
       .toUpperCase();
   }
+
+  

@@ -15,7 +15,7 @@ export default function DashboardLayout() {
           <MobileSidebarTrigger />
         </header>
 
-        <Container>
+        <Container className="bg-[#eee3d5] min-h-screen py-6">
           <Outlet />
         </Container>
       </SidebarInset>

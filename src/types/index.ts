@@ -460,14 +460,14 @@ sortOrder: number;
 options: CustomizationOption[];
 };
 
-export type GalleryCategory = "workshop" | "craftsmanship" | "completed_work";
+export type GalleryCategory = string;
 
 export type GalleryImage = {
   id: string;
   title: string;
   imageUrl: string;
   imagePublicId: string;
-  category: GalleryCategory;
+  category: string;
   sortOrder: number;
   isPublished: boolean;
   createdAt?: string;

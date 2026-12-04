@@ -48,21 +48,21 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-      <div className="bg-white rounded-2xl border border-[#E7E2DC] shadow-sm overflow-hidden">
+      <div className="overflow-hidden border border-[#dcd1c2] bg-white/30">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
-                className="border-b border-[#E7E2DC] bg-[#FAFAF8] hover:bg-[#FAFAF8]"
+                className="border-b border-[#dcd1c2] bg-[#eee4d7]/65 hover:bg-[#eee4d7]/65"
               >
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead
                       key={header.id}
-                      className="px-6 py-3 text-left h-auto"
+                      className="h-auto px-6 py-3.5 text-left"
                     >
-                      <span className="text-xs font-semibold uppercase tracking-wide text-[#78716C]">
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#887a6d]">
                         {header.isPlaceholder
                           ? null
                           : flexRender(
@@ -77,19 +77,19 @@ export function DataTable<TData, TValue>({
             ))}
           </TableHeader>
 
-          <TableBody className="divide-y divide-[#E2D8E8]">
+          <TableBody className="divide-y divide-[#e5dacd]">
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   onClick={() => onRowClick?.(row.original)}
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
-                  className="cursor-pointer border-b border-[#E2D8E8] hover:bg-[#FAFAF8] transition-colors"
+                  className="cursor-pointer border-b border-[#e5dacd] transition-colors hover:bg-white/50"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className="px-6 py-4 text-sm"
+                      className="px-6 py-4 text-[12px] text-[#2c2825]"
                     >
                       {flexRender(
                         cell.column.columnDef.cell,
@@ -103,7 +103,7 @@ export function DataTable<TData, TValue>({
               <TableRow className="hover:bg-transparent">
                 <TableCell
                   colSpan={columns.length}
-                  className="py-16 text-center text-sm text-[#78716C]"
+                  className="py-16 text-center text-xs text-[#887a6d]"
                 >
                   No results.
                 </TableCell>
@@ -113,8 +113,8 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      <div className="flex items-center w-full justify-between mt-5">
-        <span className="text-sm flex w-full text-[#78716C]">
+      <div className="mt-5 flex w-full items-center justify-between">
+        <span className="flex w-full text-[11px] text-[#887a6d]">
           Page {page} of {pageCount}
         </span>
 
@@ -174,9 +174,7 @@ export function DataTable<TData, TValue>({
 
             <PaginationItem>
               <PaginationNext
-                onClick={() =>
-                  onPageChange(Math.min(page + 1, pageCount))
-                }
+                onClick={() => onPageChange(Math.min(page + 1, pageCount))}
               />
             </PaginationItem>
           </PaginationContent>

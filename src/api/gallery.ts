@@ -1,39 +1,46 @@
-import { apiDelete, apiGet, apiPost } from "./client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  createGalleryImage,
+  deleteGalleryImage,
+  getAdminGallery,
+} from "@/api/requests/gallery";
+import type { GalleryImage } from "@/types";
 
-/*                                  PUBLIC                                    */
+export const GALLERY_KEY = ["admin-gallery"];
 
-export const getGallery = () => {
-  return apiGet("/api/gallery");
+const errorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Something went wrong.";
+
+export const useAdminGallery = () => {
+  return useQuery<GalleryImage[]>({
+    queryKey: GALLERY_KEY,
+    queryFn: getAdminGallery,
+  });
 };
 
-/*                                   ADMIN                                    */
+export const useCreateGalleryImage = () => {
+  const queryClient = useQueryClient();
 
-export const createGallery = (payload: unknown) => {
-  return apiPost("/api/admin/gallery", payload);
+  return useMutation({
+    mutationFn: createGalleryImage,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: GALLERY_KEY });
+      toast.success("Image added to gallery");
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
 };
 
-export const deleteGallery = (id: string) => {
-  return apiDelete(`/api/admin/gallery/${id}`);
-};
+export const useDeleteGalleryImage = () => {
+  const queryClient = useQueryClient();
 
-
-
-
-export const getAdminGallery = () => {
-  return apiGet("/api/gallery");
-};
-
-export const createGalleryImage = (payload: {
-  title: string;
-  imageUrl: string;
-  imagePublicId: string;
-  category: "workshop" | "craftsmanship" | "completed_work";
-  sortOrder: number;
-  isPublished: boolean;
-}) => {
-  return apiPost("/api/admin/gallery", payload);
-};
-
-export const deleteGalleryImage = (id: string) => {
-  return apiDelete(`/api/admin/gallery/${id}`);
+  return useMutation({
+    mutationFn: deleteGalleryImage,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: GALLERY_KEY });
+      toast.success("Image removed");
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
 };
