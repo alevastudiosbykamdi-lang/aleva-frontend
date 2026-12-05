@@ -49,6 +49,7 @@ function App() {
           <Route path="/clients" element={<ComingSoonPage />} />
           <Route path="/testimonials" element={<ComingSoonPage />} />
           <Route path="/staff" element={<ComingSoonPage />} />
+          <Route path="/makeup" element={<ComingSoonPage />} />
 <Route
   path="/bookings/:bookingId"
   element={<StudioBookingDetailsPage />}
