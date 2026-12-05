@@ -1,8 +1,8 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import {
   Area,
   AreaChart,
@@ -29,400 +29,239 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { apiGet } from "@/api/clients";
+import {
+  formatNumber,
+  todayLabel,
+  panel,
+  statusTone,
+  formatStatus,
+  formatDate,
+  formatCurrency,
+} from "@/utils/admin/helpers";
+import SectionHeader from "@/pages/admins/analytics/Header";
+import CustomTooltip from "@/pages/admins/analytics/Tooltip";
 
-/* -------------------------------------------------------------------------- */
-/*  Types                                                                      */
-/* -------------------------------------------------------------------------- */
-
-type AnalyticsResponse = {
-  success: boolean;
-  message: string;
-  products: {
-    total: number;
-    published: number;
-    draft: number;
-    featured: number;
-    hero: number;
-    totalViews: number;
-    topProducts: {
-      id: string;
-      name: string;
-      views: number;
-    }[];
-  };
-  carts: {
-    total: number;
-    active: number;
-    submitted: number;
-    totalValue: number;
-    byStatus: Record<string, number>;
-    recent: {
-      id: string;
-      orderNumber: string;
-      status: string;
-      createdAt: string;
-    }[];
-  };
-  quotes: {
-    total: number;
-    totalValue: number;
-    byStatus: Record<string, number>;
-    recent: {
-      id: string;
-      referenceNumber: string;
-      status: string;
-      createdAt: string;
-    }[];
-  };
-  users: {
-    total: number;
-    new: number;
-  };
-  contacts: {
-    total: number;
-    unread: number;
-    recent: {
-      id: string;
-      name: string;
-      createdAt: string;
-    }[];
-  };
-  academy: {
-    total: number;
-    byStatus: Record<string, number>;
-    byExperienceLevel: Record<string, number>;
-  };
-};
-
-/* -------------------------------------------------------------------------- */
-/*  DUMMY DATA — used only where the API has nothing to show                   */
-/*  Delete each block once the real data exists.                               */
-/* -------------------------------------------------------------------------- */
-
-// DUMMY: revenue trend (₦ millions) — API has no time-series yet
+// DUMMY: studio revenue trend (₦ millions)
 const DUMMY_REVENUE = {
   Monthly: [
-    { label: "Jan", value: 1.2 },
-    { label: "Feb", value: 1.9 },
-    { label: "Mar", value: 1.6 },
-    { label: "Apr", value: 2.8 },
-    { label: "May", value: 3.4 },
-    { label: "Jun", value: 4.1 },
+    { label: "Jan", value: 0.8 },
+    { label: "Feb", value: 1.1 },
+    { label: "Mar", value: 1.4 },
+    { label: "Apr", value: 1.8 },
+    { label: "May", value: 2.2 },
+    { label: "Jun", value: 2.7 },
   ],
   Weekly: [
-    { label: "Mon", value: 0.4 },
-    { label: "Tue", value: 0.9 },
-    { label: "Wed", value: 0.6 },
-    { label: "Thu", value: 1.3 },
-    { label: "Fri", value: 1.1 },
-    { label: "Sat", value: 1.8 },
-    { label: "Sun", value: 0.7 },
+    { label: "Mon", value: 0.12 },
+    { label: "Tue", value: 0.18 },
+    { label: "Wed", value: 0.15 },
+    { label: "Thu", value: 0.25 },
+    { label: "Fri", value: 0.32 },
+    { label: "Sat", value: 0.48 },
+    { label: "Sun", value: 0.2 },
   ],
 };
 
-// DUMMY: fallback when there are no recent carts
+// DUMMY: recent studio bookings
 const DUMMY_RECENT_ORDERS = [
   {
-    id: "d1",
-    orderNumber: "ORD-1042",
-    status: "submitted",
-    createdAt: "2026-11-27T10:00:00Z",
+    id: "b1",
+    orderNumber: "ALV-BKG-1042",
+    status: "confirmed",
+    createdAt: "2026-12-04T10:00:00Z",
   },
   {
-    id: "d2",
-    orderNumber: "ORD-1041",
-    status: "processing",
-    createdAt: "2026-11-25T14:30:00Z",
+    id: "b2",
+    orderNumber: "ALV-BKG-1041",
+    status: "pending",
+    createdAt: "2026-12-03T14:30:00Z",
   },
   {
-    id: "d3",
-    orderNumber: "ORD-1040",
+    id: "b3",
+    orderNumber: "ALV-BKG-1040",
     status: "completed",
-    createdAt: "2026-11-22T09:15:00Z",
+    createdAt: "2026-12-02T09:15:00Z",
   },
 ];
 
-// DUMMY: fallback when there are no tracked product views
+// DUMMY: most booked photography services
 const DUMMY_TOP_PRODUCTS = [
-  { name: "Ankara Wrap Dress", views: 420 },
-  { name: "Linen Agbada Set", views: 388 },
-  { name: "Silk Bubu Gown", views: 301 },
-  { name: "Adire Two-Piece", views: 254 },
-  { name: "Corset Midi Skirt", views: 198 },
-  { name: "Aso-Oke Cape", views: 143 },
+  { name: "Portrait Photography", views: 42 },
+  { name: "Wedding Photography", views: 36 },
+  { name: "Birthday Photography", views: 29 },
+  { name: "Family Photography", views: 24 },
+  { name: "Graduation Photography", views: 18 },
+  { name: "Maternity Photography", views: 14 },
 ];
 
-// DUMMY: order value shown when the API returns 0
-const DUMMY_ORDER_VALUE = 8_420_000;
+// DUMMY: studio booking revenue
+const DUMMY_ORDER_VALUE = 4_820_000;
 
-/* -------------------------------------------------------------------------- */
-/*  Helpers                                                                    */
-/* -------------------------------------------------------------------------- */
-
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 0,
-  }).format(value);
-
-const formatNumber = (value: number) =>
-  new Intl.NumberFormat("en-NG").format(value);
-
-const formatDate = (date: string) =>
-  new Intl.DateTimeFormat("en-NG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(date));
-
-const formatStatus = (status: string) =>
-  status.charAt(0).toUpperCase() + status.slice(1).replaceAll("_", " ");
-
-const statusTone = (status: string) => {
-  switch (status) {
-    case "completed":
-    case "confirmed":
-      return "border-[#6f7c62]/30 bg-[#6f7c62]/10 text-[#566348]";
-    case "processing":
-    case "reviewing":
-      return "border-[#c89f72]/40 bg-[#c89f72]/15 text-[#8a6a43]";
-    case "cancelled":
-      return "border-[#a65d45]/30 bg-[#a65d45]/10 text-[#9b513d]";
-    default:
-      return "border-[#d5c8b7] bg-white/50 text-[#6f645a]";
-  }
+// DUMMY: Aleva photography analytics overview
+const DUMMY_ANALYTICS = {
+  carts: {
+    submitted: 28,
+    total: 46,
+    active: 12,
+    totalValue: 0,
+    recent: [],
+  },
+  users: {
+    total: 186,
+    new: 24,
+  },
+  products: {
+    total: 12,
+    published: 9,
+    draft: 3,
+    featured: 5,
+    hero: 2,
+    totalViews: 1630,
+    topProducts: [],
+  },
+  contacts: {
+    unread: 5,
+    total: 32,
+    recent: [
+      {
+        id: "contact-1",
+        name: "Amara Okafor",
+        createdAt: "2026-12-04T11:00:00Z",
+      },
+      {
+        id: "contact-2",
+        name: "Chika Williams",
+        createdAt: "2026-12-03T15:30:00Z",
+      },
+      {
+        id: "contact-3",
+        name: "Daniel Eze",
+        createdAt: "2026-12-02T09:45:00Z",
+      },
+    ],
+  },
 };
-
-const todayLabel = new Intl.DateTimeFormat("en-NG", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-}).format(new Date());
-
-const panel = "border border-[#dcd1c2] bg-white/30";
-
-/* -------------------------------------------------------------------------- */
-/*  Small components                                                           */
-/* -------------------------------------------------------------------------- */
-
-const CustomTooltip = ({
-  active,
-  payload,
-  label,
-  format,
-}: {
-  active?: boolean;
-  payload?: any[];
-  label?: string;
-  format?: (value: number) => string;
-}) => {
-  if (!active || !payload?.length) return null;
-
-  const value = payload[0].value as number;
-
-  return (
-    <div className="border border-[#d8cdbd] bg-[#fffaf3] px-4 py-3 shadow-[0_18px_55px_rgba(44,40,37,.14)]">
-      <p className="text-xs font-medium text-[#2c2825]">
-        {label ?? payload[0].name}
-      </p>
-      <p className="mt-1 text-xs text-[#796f65]">
-        {format ? format(value) : formatNumber(value)}
-      </p>
-    </div>
-  );
-};
-
-function SectionHeader({
-  title,
-  note,
-  action,
-}: {
-  title: string;
-  note?: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="mb-6 flex items-end justify-between gap-4">
-      <div>
-        <h2 className="font-serif text-[22px] font-light leading-none tracking-[-0.01em] text-[#2c2825]">
-          {title}
-        </h2>
-        {note && <p className="mt-2 text-[10px] text-[#887a6d]">{note}</p>}
-      </div>
-      {action}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Page                                                                       */
-/* -------------------------------------------------------------------------- */
 
 export default function AnalyticsPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [period, setPeriod] = useState<"Weekly" | "Monthly">("Monthly");
 
-  const query = useMemo(() => {
-    const params = new URLSearchParams();
+  const analytics = DUMMY_ANALYTICS;
 
-    if (from) params.set("from", from);
-    if (to) params.set("to", to);
+  const productChartData = DUMMY_TOP_PRODUCTS.slice(0, 6).map(
+    (product) => ({
+      name:
+        product.name.length > 18
+          ? `${product.name.slice(0, 18)}...`
+          : product.name,
+      views: product.views,
+    }),
+  );
 
-    const queryString = params.toString();
-
-    return queryString
-      ? `/api/admin/analytics?${queryString}`
-      : "/api/admin/analytics";
-  }, [from, to]);
-
-  const { data, isLoading, isError } = useQuery<AnalyticsResponse>({
-    queryKey: ["admin-analytics", from, to],
-    queryFn: () => apiGet(query),
-  });
-
-  const analytics = data;
-
-  const productChartData = analytics?.products.topProducts?.length
-    ? analytics.products.topProducts.slice(0, 6).map((product) => ({
-        name:
-          product.name.length > 18
-            ? `${product.name.slice(0, 18)}...`
-            : product.name,
-        views: product.views,
-      }))
-    : DUMMY_TOP_PRODUCTS;
-
-  /* ------------------------------ Loading -------------------------------- */
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <div className="h-8 w-40 animate-pulse bg-[#e9dfd0]" />
-
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-[142px] animate-pulse bg-[#eee4d7]"
-            />
-          ))}
-        </div>
-
-        <div className="grid gap-5 xl:grid-cols-[1.55fr_.85fr]">
-          <div className="h-[380px] animate-pulse bg-[#eee4d7]" />
-          <div className="h-[380px] animate-pulse bg-[#eee4d7]" />
-        </div>
-      </div>
-    );
-  }
-
-  /* ------------------------------- Error --------------------------------- */
-  if (isError || !analytics) {
-    return (
-      <div className="flex min-h-[500px] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[#dcd1c2] bg-white/40">
-            <Activity className="h-5 w-5 text-[#9c7c59]" />
-          </div>
-
-          <h2 className="mt-4 font-serif text-xl font-light text-[#2c2825]">
-            Unable to load analytics
-          </h2>
-
-          <p className="mt-1 text-xs text-[#887a6d]">
-            Please try again in a moment.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  /* ------------------------------ Derived -------------------------------- */
   const stats = [
     {
-      label: "Submitted orders",
+      label: "Studio bookings",
       value: formatNumber(analytics.carts.submitted),
-      delta: `${formatNumber(analytics.carts.total)} total carts`,
+      delta: `${formatNumber(analytics.carts.total)} total bookings`,
       icon: ShoppingBag,
     },
     {
-      label: "Customers",
+      label: "Clients",
       value: formatNumber(analytics.users.total),
       delta: `+${analytics.users.new} new`,
       icon: Users,
     },
     {
-      label: "Product views",
+      label: "Service views",
       value: formatNumber(analytics.products.totalViews),
-      delta: "Tracked catalogue views",
+      delta: "Tracked photography service views",
       icon: Eye,
     },
     {
-      label: "Order value",
-      value: formatCurrency(analytics.carts.totalValue || DUMMY_ORDER_VALUE),
-      delta: "Submitted cart value",
+      label: "Booking revenue",
+      value: formatCurrency(
+        analytics.carts.totalValue || DUMMY_ORDER_VALUE,
+      ),
+      delta: "Submitted booking value",
       icon: Wallet,
     },
   ];
 
   const quickLinks = [
     {
-      label: "Products",
-      value: `${analytics.products.published} published · ${analytics.products.draft} draft`,
+      label: "Photography services",
+      value: `${analytics.products.published} published · ${analytics.products.draft} drafts`,
       path: "/products",
     },
     {
-      label: "Carts",
+      label: "Studio bookings",
       value: `${analytics.carts.active} active · ${analytics.carts.submitted} submitted`,
       path: "/cart",
     },
     {
-      label: "Enquiries",
+      label: "Client enquiries",
       value: `${analytics.contacts.unread} unread · ${analytics.contacts.total} total`,
       path: "/user",
     },
     {
-      label: "Featured",
-      value: `${analytics.products.featured} featured · ${analytics.products.hero} hero`,
+      label: "Featured services",
+      value: `${analytics.products.featured} featured · ${analytics.products.hero} homepage`,
       path: "/products",
     },
   ];
 
   const recentOrders = (
-    analytics.carts.recent?.length
+    analytics.carts.recent.length
       ? analytics.carts.recent
       : DUMMY_RECENT_ORDERS
   ).slice(0, 3);
 
   const lifecycle = [
-    { label: "Total products", value: analytics.products.total, icon: Box },
+    {
+      label: "Total services",
+      value: analytics.products.total,
+      icon: Box,
+    },
     {
       label: "Published",
       value: analytics.products.published,
       icon: CheckCircle2,
     },
-    { label: "Draft", value: analytics.products.draft, icon: Clock3 },
-    { label: "Featured", value: analytics.products.featured, icon: Sparkles },
-    { label: "Hero products", value: analytics.products.hero, icon: Activity },
+    {
+      label: "Draft",
+      value: analytics.products.draft,
+      icon: Clock3,
+    },
+    {
+      label: "Featured",
+      value: analytics.products.featured,
+      icon: Sparkles,
+    },
+    {
+      label: "Homepage highlights",
+      value: analytics.products.hero,
+      icon: Activity,
+    },
   ];
 
   return (
-    <div className="space-y-8  py-20">
+    <div className="space-y-8 py-20">
       {/* Header + date filters */}
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
-          <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.25em] text-[#9c7c59]">
-            Hello, Soibi
+          <p className="mb-2 text-2xl font-semibold uppercase tracking-[0.25em] text-[#9c7c59]">
+            Hello, Aleva
           </p>
 
           <p className="max-w-xl text-xs text-[#887b6e]">
-            A clear view of your catalogue, customer activity, quotes and
-            submitted orders.
+            A clear view of your photography services, clients, studio
+            enquiries and bookings.
           </p>
-          <p className="mt-1 text-[11px] text-[#887b6e]">{todayLabel}</p>
+
+          <p className="mt-1 text-[11px] text-[#887b6e]">
+            {todayLabel}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
@@ -488,6 +327,7 @@ export default function AnalyticsPage() {
                 >
                   {stat.label}
                 </p>
+
                 <Icon
                   size={17}
                   className={dark ? "text-[#c9a476]" : "text-[#9c7c59]"}
@@ -522,19 +362,21 @@ export default function AnalyticsPage() {
               <span className="block text-[8px] uppercase tracking-wider text-[#887a6d]">
                 {label}
               </span>
+
               <span className="mt-2 block text-xs">{value}</span>
             </span>
+
             <ChevronRight size={14} />
           </Link>
         ))}
       </div>
 
-      {/* Revenue + recent orders */}
+      {/* Revenue + recent bookings */}
       <div className="grid gap-5 xl:grid-cols-[1.55fr_.85fr]">
         <section className={`${panel} p-5 md:p-7`}>
           <SectionHeader
-            title="Revenue & orders"
-            note="Performance across submitted orders"
+            title="Revenue & bookings"
+            note="Performance across studio bookings"
             action={
               <div className="flex border border-[#d5c8b7] p-0.5">
                 {(["Weekly", "Monthly"] as const).map((p) => (
@@ -612,8 +454,8 @@ export default function AnalyticsPage() {
 
         <section className="border border-[#dcd1c2] bg-[#eee4d7]/65 p-5 md:p-7">
           <SectionHeader
-            title="Recent orders"
-            note="Latest cart activity"
+            title="Recent bookings"
+            note="Latest studio booking activity"
             action={
               <Link
                 to="/cart"
@@ -637,6 +479,7 @@ export default function AnalyticsPage() {
                     <span className="block font-serif text-xl">
                       {date.getDate()}
                     </span>
+
                     <span className="block text-[8px] uppercase tracking-wider text-[#8d7d6d]">
                       {date.toLocaleString("en-NG", { month: "short" })}
                     </span>
@@ -646,6 +489,7 @@ export default function AnalyticsPage() {
                     <p className="truncate text-[11px] font-medium">
                       {order.orderNumber}
                     </p>
+
                     <span
                       className={`mt-1.5 inline-block border px-2 py-0.5 text-[8px] uppercase tracking-wider ${statusTone(
                         order.status,
@@ -661,19 +505,20 @@ export default function AnalyticsPage() {
 
           <div className="mt-4 border-t border-[#d6c9b9] pt-4">
             <p className="text-[9px] leading-4 text-[#776a5f]">
-              <strong className="font-semibold">Studio note:</strong> Quotes
-              and new carts appear here as customers submit them.
+              <strong className="font-semibold">Studio note:</strong>{" "}
+              Photography bookings and client reservations appear here as
+              bookings are submitted.
             </p>
           </div>
         </section>
       </div>
 
-      {/* Product performance + lifecycle */}
+      {/* Photography service performance + lifecycle */}
       <section className="grid gap-5 lg:grid-cols-[1.55fr_.85fr]">
         <div className={`${panel} p-5 md:p-7`}>
           <SectionHeader
-            title="Most viewed products"
-            note="Catalogue performance"
+            title="Most booked services"
+            note="Photography service performance"
           />
 
           <div className="h-[340px]">
@@ -714,8 +559,8 @@ export default function AnalyticsPage() {
 
         <div className="border border-[#dcd1c2] bg-[#eee4d7]/65 p-5 md:p-7">
           <SectionHeader
-            title="Product lifecycle"
-            note="Where your catalogue stands"
+            title="Services overview"
+            note="Where your photography services stand"
           />
 
           <div className="space-y-2">
@@ -726,7 +571,10 @@ export default function AnalyticsPage() {
               >
                 <div className="flex items-center gap-3">
                   <Icon className="h-4 w-4 text-[#9c7c59]" />
-                  <span className="text-[11px] text-[#6f645a]">{label}</span>
+
+                  <span className="text-[11px] text-[#6f645a]">
+                    {label}
+                  </span>
                 </div>
 
                 <span className="font-serif text-xl font-light text-[#2c2825]">
@@ -738,13 +586,14 @@ export default function AnalyticsPage() {
         </div>
       </section>
 
-      {/* Contacts */}
+      {/* Enquiries */}
       <section className="grid gap-5 lg:grid-cols-[.85fr_1.55fr]">
         <div className="min-h-[142px] bg-[#2c2825] p-5 text-white md:p-7">
           <div className="flex items-start justify-between">
             <p className="text-[9px] font-semibold uppercase tracking-[0.15em] text-white/50">
               Unread enquiries
             </p>
+
             <Bell size={17} className="text-[#c9a476]" />
           </div>
 
@@ -753,7 +602,7 @@ export default function AnalyticsPage() {
           </p>
 
           <p className="mt-3 text-[9px] text-[#c9a476]">
-            {analytics.contacts.total} total contact submissions
+            {analytics.contacts.total} total studio and client enquiries
           </p>
         </div>
 

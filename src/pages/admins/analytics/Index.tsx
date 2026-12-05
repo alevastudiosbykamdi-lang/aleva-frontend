@@ -247,8 +247,8 @@ export default function AnalyticsPage() {
       {/* Header + date filters */}
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
-          <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.25em] text-[#9c7c59]">
-            Hello, Soibi
+          <p className="mb-2 text-2xl font-semibold uppercase tracking-[0.25em] text-[#9c7c59]">
+            Hello, Aleva
           </p>
 
           <p className="max-w-xl text-xs text-[#887b6e]">

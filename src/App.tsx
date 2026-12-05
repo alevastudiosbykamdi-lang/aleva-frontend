@@ -9,7 +9,6 @@ import UserManagement from "./pages/admin/user-management/Index";
 import QuotesPage from "./pages/admin/quotes/Index";
 import CartOrdersPage from "./pages/admin/cart/Index";
 import ProductsPage from "./pages/admin/products/Index";
-import SettingsPage from "./pages/admin/settings/Index";
 import Analytics from "./pages/admin/analytics/Index";
 // import CustomizationsPage from "./pages/admin/customizations/Index";
 import ProductDetailsPages from "./pages/admin/products/product-details/Index";
@@ -28,6 +27,8 @@ import GalleryPage from "./pages/admins/website/home/gallery/Index";
 import BlogPage from "./pages/admins/website/content-management/Index";
 import BookingsPage from "./pages/admins/website/bookings/Index";
 import StudioBookingDetailsPage from "./pages/admins/website/bookings/StudioBookingDetailsPage";
+import ContactPage from "./pages/admins/contact/Index";
+import ComingSoonPage from "./components/shared/ComingSoon";
 function App() {
   return (
     <Routes>
@@ -35,7 +36,7 @@ function App() {
 
       <Route element={<RequireAuth />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/home" element={<AnalyticsPage />} />
           <Route path="/home" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/moments" element={<MomentsPage />} />
@@ -43,6 +44,11 @@ function App() {
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
+          <Route path="/user" element={<ContactPage />} />
+          <Route path="/settings" element={<ComingSoonPage />} />
+          <Route path="/clients" element={<ComingSoonPage />} />
+          <Route path="/testimonials" element={<ComingSoonPage />} />
+          <Route path="/staff" element={<ComingSoonPage />} />
 <Route
   path="/bookings/:bookingId"
   element={<StudioBookingDetailsPage />}
@@ -61,7 +67,7 @@ function App() {
             element={<ProductDetailsPages />}
           />
           <Route path="/collections" element={<ResearchPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+          {/* <Route path="/settings" element={<SettingsPage />} /> */}
           <Route path="/customization" element={<HomePage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/custmomization" element={<HomePage />} />

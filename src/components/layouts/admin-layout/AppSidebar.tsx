@@ -47,22 +47,28 @@ const navMain: { title: string; items: NavItem[] }[] = [
     items: [
       {
         title: "Dashboard",
-        url: "/analytics",
+        url: "/home",
         iconNormal: usersIcon,
         iconActive: activeIcon1,
       },
       {
-        title: "Bookings",
+        title: "Studio Bookings",
         url: "/bookings",
         iconNormal: projectIcon,
         iconActive: activeIcon3,
       },
-      {
-        title: "Clients",
-        url: "/clients",
-        iconNormal: usersIcon,
-        iconActive: activeIcon1,
+        {
+        title: "Makeup Bookings",
+        url: "/makeup-booking",
+        iconNormal: projectIcon,
+        iconActive: activeIcon3,
       },
+      // {
+      //   title: "Clients",
+      //   url: "/clients",
+      //   iconNormal: usersIcon,
+      //   iconActive: activeIcon1,
+      // },
     ],
   },
   // {
@@ -156,42 +162,42 @@ const navMain: { title: string; items: NavItem[] }[] = [
   {
     title: "Operations",
     items: [
+      // {
+      //   title: "User Management",
+      //   url: "/user",
+      //   iconNormal: contentIcon,
+      //   iconActive: activeIcon2,
+      // },
+      // {
+      //   title: "Cart",
+      //   url: "/cart",
+      //   iconNormal: projectIcon,
+      //   iconActive: activeIcon3,
+      // },
       {
-        title: "User Management",
+        title: "Enquiries",
         url: "/user",
         iconNormal: contentIcon,
         iconActive: activeIcon2,
       },
-      {
-        title: "Cart",
-        url: "/cart",
-        iconNormal: projectIcon,
-        iconActive: activeIcon3,
-      },
-      {
-        title: "Enquiries",
-        url: "/inquiries",
-        iconNormal: contentIcon,
-        iconActive: activeIcon2,
-      },
-      {
-        title: "Payments & Income",
-        url: "/payments",
-        iconNormal: researchIcon,
-        iconActive: activeIcon4,
-      },
-      {
-        title: "Notifications",
-        url: "/notifications",
-        iconNormal: projectIcon,
-        iconActive: activeIcon3,
-      },
-      {
-        title: "Email Templates",
-        url: "/email",
-        iconNormal: contentIcon,
-        iconActive: activeIcon2,
-      },
+      // {
+      //   title: "Payments & Income",
+      //   url: "/payments",
+      //   iconNormal: researchIcon,
+      //   iconActive: activeIcon4,
+      // },
+      // {
+      //   title: "Notifications",
+      //   url: "/notifications",
+      //   iconNormal: projectIcon,
+      //   iconActive: activeIcon3,
+      // },
+      // {
+      //   title: "Email Templates",
+      //   url: "/email",
+      //   iconNormal: contentIcon,
+      //   iconActive: activeIcon2,
+      // },
     ],
   },
   {
