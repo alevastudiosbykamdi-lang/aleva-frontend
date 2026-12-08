@@ -452,7 +452,7 @@ export function AppSidebar() {
         ))}
 
         <Toaster
-          position="top-right"
+          position="top-left"
           richColors
           toastOptions={{
             classNames: {

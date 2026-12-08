@@ -77,7 +77,17 @@ export const getStudioServices = () => {
 export const createStudioService = (payload: CreateStudioServicePayload) => {
   return apiPost("/api/admin/studio/services", payload);
 };
+export const getStudioService = (id: string) => {
+  return apiGet<StudioService>(`/api/admin/studio/services/${id}`);
+};
 
+export const useStudioService = (id: string) => {
+  return useQuery({
+    queryKey: [...STUDIO_SERVICES_KEY, id],
+    queryFn: () => getStudioService(id),
+    enabled: !!id,
+  });
+};
 export const updateStudioService = ({
   id,
   payload,

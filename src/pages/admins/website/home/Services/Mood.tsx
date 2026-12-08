@@ -14,7 +14,12 @@ import {
 } from "@/components/ui/dialog";
 
 import { Plus, Pencil, Loader2, Tag } from "lucide-react";
-import { useStudioMoods, useCreateStudioMood, useUpdateStudioMood, type StudioMood } from "@/api/requests/mood";
+import {
+  useStudioMoods,
+  useCreateStudioMood,
+  useUpdateStudioMood,
+  type StudioMood,
+} from "@/api/requests/mood";
 import ImageUploader from "@/components/shared/ImageUploader";
 import { slugify } from "@/utils/getSlug";
 
@@ -30,6 +35,7 @@ const CreateMood = () => {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [additionalPrice, setAdditionalPrice] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
   const isEditing = Boolean(selectedMood);
@@ -39,6 +45,7 @@ const CreateMood = () => {
     setName("");
     setSlug("");
     setImageUrl(null);
+    setAdditionalPrice("");
     setSelectedMood(null);
   };
 
@@ -48,6 +55,9 @@ const CreateMood = () => {
       setName(mood.name);
       setSlug(mood.slug);
       setImageUrl(mood.imageUrl ?? null);
+      setAdditionalPrice(
+        mood.additionalPrice != null ? String(mood.additionalPrice) : "",
+      );
     } else {
       resetForm();
     }
@@ -62,6 +72,8 @@ const CreateMood = () => {
       name: name.trim(),
       slug,
       imageUrl,
+      additionalPrice:
+        additionalPrice.trim() === "" ? null : Number(additionalPrice),
     };
 
     const onSuccess = () => {
@@ -146,6 +158,21 @@ const CreateMood = () => {
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="mood-additional-price">
+                  Additional Price (₦)
+                </Label>
+                <Input
+                  id="mood-additional-price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={additionalPrice}
+                  onChange={(e) => setAdditionalPrice(e.target.value)}
+                  placeholder="e.g. 5000"
+                />
+              </div>
+
+              <div className="space-y-2">
                 <Label>Mood Image</Label>
                 <ImageUploader
                   value={imageUrl}
@@ -157,7 +184,15 @@ const CreateMood = () => {
 
               <Button
                 type="submit"
-                disabled={isSaving || isUploading || !name.trim() || !slug}
+                disabled={
+                  isSaving ||
+                  isUploading ||
+                  !name.trim() ||
+                  !slug ||
+                  (additionalPrice.trim() !== "" &&
+                    (Number(additionalPrice) < 0 ||
+                      !Number.isFinite(Number(additionalPrice))))
+                }
                 className="w-full bg-[#2c2825] text-white hover:bg-[#403832]"
               >
                 {(isSaving || isUploading) && (
@@ -235,6 +270,11 @@ const CreateMood = () => {
                 </h3>
                 <p className="mt-1 text-xs text-[#998b7d]">
                   {mood.slug}
+                </p>
+                <p className="mt-2 text-sm font-medium text-[#9b654b]">
+                  {mood.additionalPrice != null
+                    ? `+₦${Number(mood.additionalPrice).toLocaleString("en-NG")}`
+                    : "No additional charge"}
                 </p>
               </div>
             </div>

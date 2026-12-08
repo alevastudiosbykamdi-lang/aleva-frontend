@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useUpdateStudioService, type StudioService } from "@/api/requests/services";
 import { Eye, EyeOff, MoreHorizontal, Pencil } from "lucide-react";
 import {
@@ -9,10 +10,10 @@ import {
 
 interface ServiceActionsProps {
   service: StudioService;
-  onEdit: (service: StudioService) => void;
 }
 
-const ServiceActions = ({ service, onEdit }: ServiceActionsProps) => {
+const ServiceActions = ({ service }: ServiceActionsProps) => {
+  const navigate = useNavigate();
   const updateService = useUpdateStudioService();
 
   return (
@@ -31,7 +32,7 @@ const ServiceActions = ({ service, onEdit }: ServiceActionsProps) => {
         className="w-44 rounded-none border-[#ddd4c5] bg-[#faf8f4] p-1 shadow-md"
       >
         <DropdownMenuItem
-          onSelect={() => onEdit(service)}
+          onSelect={() => navigate(`/services/${service.id}`)}
           className="cursor-pointer gap-2 rounded-none text-xs focus:bg-[#eee8de]"
         >
           <Pencil size={13} />
@@ -48,11 +49,7 @@ const ServiceActions = ({ service, onEdit }: ServiceActionsProps) => {
           }
           className="cursor-pointer gap-2 rounded-none text-xs focus:bg-[#eee8de]"
         >
-          {service.isActive ? (
-            <EyeOff size={13} />
-          ) : (
-            <Eye size={13} />
-          )}
+          {service.isActive ? <EyeOff size={13} /> : <Eye size={13} />}
           {service.isActive ? "Deactivate" : "Activate"}
         </DropdownMenuItem>
       </DropdownMenuContent>

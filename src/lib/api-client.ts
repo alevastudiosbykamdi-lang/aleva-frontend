@@ -1,31 +1,25 @@
-import { authStorage, refreshAccessToken } from "@/lib/auth-storage";
+import { authStorage, initializeAuth } from "@/lib/auth-storage";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const isAuthEndpoint = (endpoint: string) => endpoint.startsWith("/api/auth/") || endpoint.startsWith("/user/login") || endpoint.startsWith("/user/request-password-reset");
 
 export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
-  const tokenAtStart = authStorage.getToken();
-  const makeRequest = () => {
-    const headers = new Headers(options.headers);
-    const token = authStorage.getToken();
-    if (token) headers.set("Authorization", `Bearer ${token}`);
-    if (options.body && !headers.has("Content-Type")) {
-      headers.set("Content-Type", "application/json");
-    }
-    return fetch(`${BASE_URL}${endpoint}`, {
-      ...options,
-      headers,
-      credentials: "include",
-    });
-  };
+  if (!isAuthEndpoint(endpoint) && authStorage.getStatus() === "initializing") await initializeAuth();
 
-  let response = await makeRequest();
-  const isAuthEndpoint = endpoint.startsWith("/api/auth/");
-  if (response.status === 401 && !isAuthEndpoint) {
-    if (authStorage.getToken() !== tokenAtStart && authStorage.getToken()) {
-      response = await makeRequest();
-    } else if (await refreshAccessToken()) {
-      response = await makeRequest();
-    }
+  const headers = new Headers(options.headers);
+  const token = authStorage.getToken();
+  if (!isAuthEndpoint(endpoint) && token) headers.set("Authorization", `Bearer ${token}`);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+
+  const response = await fetch(`${BASE_URL}${endpoint}`, {
+    ...options,
+    headers,
+    credentials: "include",
+  });
+
+  if (response.status === 401 && !isAuthEndpoint(endpoint)) {
+    authStorage.removeToken();
+    window.dispatchEvent(new Event("aleva:auth-unauthorized"));
   }
   return response;
 }
@@ -36,8 +30,6 @@ export async function apiClient<T = any>(endpoint: string, options: RequestInit 
   const response = await apiFetch(endpoint, options);
   const text = await response.text();
   const data = text ? JSON.parse(text) : null;
-  if (!response.ok) {
-    throw new Error(data?.message || `Request failed: ${response.status}`);
-  }
+  if (!response.ok) throw new Error(data?.message || `Request failed: ${response.status}`);
   return data as T;
 }

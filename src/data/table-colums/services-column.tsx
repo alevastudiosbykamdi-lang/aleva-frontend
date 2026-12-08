@@ -14,7 +14,6 @@ const formatPrice = (value: number) =>
 const empty = <span className="text-[#b3a697]">—</span>;
 
 export const getServiceColumns = (
-  onEdit: (service: StudioService) => void
 ): ColumnDef<StudioService>[] => [
   {
     accessorKey: "coverImageUrl",
@@ -94,7 +93,7 @@ export const getServiceColumns = (
     header: "",
     cell: ({ row }) => (
       <div onClick={(e) => e.stopPropagation()}>
-        <ServiceActions service={row.original} onEdit={onEdit} />
+        <ServiceActions service={row.original}  />
       </div>
     ),
   },

@@ -56,7 +56,7 @@ export const getStudioBookingColumns = (
         <span className="text-xs font-medium text-[#2c2825]">
           ₦{(row.original.total ?? 0).toLocaleString("en-NG")}
         </span>
-        <p className="text-xs text-[#51483f]">
+        {/* <p className="text-xs text-[#51483f]">
           {row.original.schedule?.date
             ? new Date(
                 `${row.original.schedule.date}T00:00:00`,
@@ -66,7 +66,7 @@ export const getStudioBookingColumns = (
                 year: "numeric",
               })
             : "—"}
-        </p>
+        </p> */}
       </>
     ),
   },

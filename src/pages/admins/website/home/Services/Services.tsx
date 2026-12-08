@@ -33,7 +33,7 @@ const ServicesPage = () => {
     setSelectedService(null);
   };
 
-  const columns = useMemo(() => getServiceColumns(handleEdit), [handleEdit]);
+  const columns = useMemo(() => getServiceColumns(), [handleEdit]);
 
   const activeCount = services.filter((item) => item.isActive).length;
 

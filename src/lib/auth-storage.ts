@@ -1,130 +1,56 @@
-import { toast } from "sonner";
+export type AuthUser = { id: string; email: string; role: string; [key: string]: unknown };
+export type AuthSession = { accessToken: string; tokenType?: string; expiresIn?: string | number; user: AuthUser };
+export type AuthStatus = "initializing" | "ready";
 
-export type AuthUser = {
-  id: string;
-  email: string;
-  role: string;
-  [key: string]: unknown;
-};
-
-export type AuthSession = {
-  accessToken: string;
-  tokenType: string;
-  expiresIn: string;
-  user: AuthUser;
-};
-
+const SESSION_KEY = "aleva_admin_session";
 let accessToken: string | null = null;
 let currentUser: AuthUser | null = null;
-let refreshInFlight: Promise<boolean> | null = null;
-let initialization: Promise<boolean> | null = null;
+let status: AuthStatus = "initializing";
 const listeners = new Set<() => void>();
 
-function notify() {
-  listeners.forEach((listener) => listener());
+function notify() { listeners.forEach((listener) => listener()); }
+function clearStoredSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch { /* storage can be unavailable */ }
 }
 
 export const authStorage = {
   getToken: () => accessToken,
   getUser: () => currentUser,
+  getStatus: () => status,
   setSession: (session: AuthSession) => {
     accessToken = session.accessToken;
     currentUser = session.user;
-    notify();
-  },
-  setToken: (token: string) => {
-    accessToken = token;
+    status = "ready";
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ accessToken, user: currentUser })); }
+    catch { /* keep the active tab authenticated when storage is blocked */ }
     notify();
   },
   removeToken: () => {
     accessToken = null;
     currentUser = null;
+    status = "ready";
+    clearStoredSession();
     notify();
   },
-  subscribe: (listener: () => void) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
+  subscribe: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); },
 };
 
-type Envelope<T> = { success: boolean; message: string; data: T };
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const REFRESH_ERROR_TOAST_ID = "auth-refresh-unavailable";
-
-function isInvalidRefreshToken(status: number, body: unknown): boolean {
-  if (status === 401) return true;
-  if (!body || typeof body !== "object") return false;
-
-  const values = Object.values(body as Record<string, unknown>);
-  const message = values.filter((value) => typeof value === "string").join(" ").toLowerCase();
-  return /refresh.{0,30}(token).{0,30}(invalid|expired|revoked|reject)|(?:invalid|expired|revoked|reject).{0,30}refresh.{0,30}token/.test(
-    message,
-  );
-}
-
-function notifyRefreshUnavailable() {
-  toast.error("The service is temporarily unavailable. Please try again.", {
-    id: REFRESH_ERROR_TOAST_ID,
-  });
-}
-
-export async function refreshAccessToken(): Promise<boolean> {
-  if (!refreshInFlight) {
-    refreshInFlight = (async () => {
-      try {
-        const response = await fetch(`${BASE_URL}/api/auth/refresh`, {
-          method: "POST",
-          credentials: "include",
-        });
-        let body: unknown;
-        try {
-          body = await response.json();
-        } catch {
-          body = null;
-        }
-        if (!response.ok) {
-          if (isInvalidRefreshToken(response.status, body)) authStorage.removeToken();
-          else notifyRefreshUnavailable();
-          return false;
-        }
-        const refreshBody = body as Envelope<AuthSession> | null;
-        if (!refreshBody?.success || !refreshBody.data?.accessToken || !refreshBody.data.user) {
-          if (isInvalidRefreshToken(response.status, body)) authStorage.removeToken();
-          else notifyRefreshUnavailable();
-          return false;
-        }
-        authStorage.setSession(refreshBody.data);
-        return true;
-      } catch {
-        notifyRefreshUnavailable();
-        return false;
-      }
-    })().finally(() => {
-      refreshInFlight = null;
-    });
-  }
-  return refreshInFlight;
-}
-
 export function initializeAuth(): Promise<boolean> {
-  if (!initialization) {
-    initialization = refreshAccessToken().finally(() => {
-      initialization = null;
-    });
-  }
-  return initialization;
+  try {
+    const stored = localStorage.getItem(SESSION_KEY);
+    if (stored) {
+      const session = JSON.parse(stored) as Partial<AuthSession>;
+      if (session.accessToken && session.user) {
+        accessToken = session.accessToken;
+        currentUser = session.user;
+      } else clearStoredSession();
+    }
+  } catch { clearStoredSession(); }
+  status = "ready";
+  notify();
+  return Promise.resolve(Boolean(accessToken));
 }
 
 export async function logout(): Promise<void> {
-  try {
-    await fetch(`${BASE_URL}/api/auth/logout`, {
-      method: "POST",
-      credentials: "include",
-    });
-  } catch {
-    // Local state must still be cleared if the network is unavailable.
-  } finally {
-    authStorage.removeToken();
-  }
+  authStorage.removeToken();
 }
-

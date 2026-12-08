@@ -29,6 +29,7 @@ import BookingsPage from "./pages/admins/website/bookings/Index";
 import StudioBookingDetailsPage from "./pages/admins/website/bookings/StudioBookingDetailsPage";
 import ContactPage from "./pages/admins/contact/Index";
 import ComingSoonPage from "./components/shared/ComingSoon";
+import ServiceDetailPage from "./pages/admins/website/home/Services/service-detail/Index";
 function App() {
   return (
     <Routes>
@@ -42,6 +43,8 @@ function App() {
           <Route path="/moments" element={<MomentsPage />} />
           <Route path="/hero" element={<HeroPage />} />
           <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/:id" element={<ServiceDetailPage />} />
+
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/user" element={<ContactPage />} />
