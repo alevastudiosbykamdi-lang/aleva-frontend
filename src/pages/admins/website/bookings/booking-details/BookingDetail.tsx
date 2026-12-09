@@ -5,7 +5,7 @@ import {
   useAdminStudioBooking,
   useReviewAdminStudioPayment,
   useUpdateAdminStudioBookingStatus,
-  type StudioAdminBooking,
+//   type StudioAdminBooking,
   type StudioAdminPayment,
   type StudioBookingStatus,
 } from "@/api/requests/bookings";
