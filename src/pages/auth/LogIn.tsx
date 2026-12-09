@@ -177,7 +177,7 @@ const LogIn = () => {
 
             <div>
               <p className="text-[15px] font-medium tracking-wide text-white">
-                The Soibi Fashion
+             Aleva Studios By Kamdii
               </p>
 
               <p className="mt-0.5 text-[11px] uppercase tracking-[0.2em] text-[#B79DC6]">
@@ -189,16 +189,16 @@ const LogIn = () => {
           <div className="max-w-lg">
             <div className="mb-6 h-px w-12 bg-[#C8A96B]" />
 
-            <h1 className="font-serif text-4xl font-medium leading-[1.15] tracking-tight text-white xl:text-5xl">
+            {/* <h1 className="font-serif text-4xl font-medium leading-[1.15] tracking-tight text-white xl:text-5xl">
               Fashion is not just
               <br />
               what you wear.
-            </h1>
+            </h1> */}
 
-            <p className="mt-6 max-w-md text-sm leading-7 text-white/65">
+            {/* <p className="mt-6 max-w-md text-sm leading-7 text-white/65">
               Manage your collections, products, orders, and everything that
               brings The Soibi Fashion to life.
-            </p>
+            </p> */}
           </div>
 
           <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-white/40">
@@ -222,7 +222,7 @@ const LogIn = () => {
 
           <div>
             <p className="text-[15px] font-medium text-[#B79DC6]">
-              The Soibi Fashion
+              Aleva Studios By Kamdi
             </p>
 
             <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-[#B79DC6]">

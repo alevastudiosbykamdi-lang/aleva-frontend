@@ -249,7 +249,7 @@ const BookingPhotoUploadPanel = ({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center rounded-2xl border border-[#e8dfd5] bg-white p-10">
+      <div className="flex items-center justify-center rounded-2xl border border-[#e8dfd5] bg-white/30/30/30 p-10">
         <Loader2 className="animate-spin text-[#9b654b]" size={22} />
       </div>
     );
@@ -257,7 +257,7 @@ const BookingPhotoUploadPanel = ({
 
   if (isError) {
     return (
-      <div className="rounded-2xl border border-[#e8dfd5] bg-white p-6">
+      <div className="rounded-2xl border border-[#e8dfd5] bg-white/30/30/30 p-6">
         <p className="text-sm text-red-500">
           Unable to load this booking's gallery.
         </p>
@@ -273,7 +273,7 @@ const BookingPhotoUploadPanel = ({
   }
 
   return (
-    <div className="space-y-6 rounded-2xl border border-[#e8dfd5] bg-white p-6">
+    <div className="space-y-6 rounded-2xl border border-[#e8dfd5] bg-white/30/30/30 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold text-[#2c2825]">
@@ -300,7 +300,7 @@ const BookingPhotoUploadPanel = ({
                 : ""
             }`}
           >
-            <div className="mb-3 rounded-full bg-white p-4">
+            <div className="mb-3 rounded-full bg-white/30/30/30 p-4">
               <ImagePlus size={26} className="text-[#9b654b]" />
             </div>
 
@@ -368,7 +368,7 @@ const BookingPhotoUploadPanel = ({
                         type="button"
                         onClick={() => removePhoto(photo.id)}
                         disabled={isSubmitting}
-                        className="absolute right-2 top-2 rounded-full bg-white/90 p-2 text-red-500 opacity-100 shadow-sm transition hover:bg-white sm:opacity-0 sm:group-hover:opacity-100"
+                        className="absolute right-2 top-2 rounded-full bg-white/30/30/30/90 p-2 text-red-500 opacity-100 shadow-sm transition hover:bg-white/30/30/30 sm:opacity-0 sm:group-hover:opacity-100"
                         aria-label="Remove photo"
                       >
                         <Trash2 size={15} />
@@ -426,7 +426,7 @@ const BookingPhotoUploadPanel = ({
                 />
 
                 {photo.isSelected && (
-                  <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-green-700 shadow-sm">
+                  <span className="absolute bottom-2 left-2 rounded-full bg-white/30/30/30/95 px-2.5 py-1 text-[10px] font-semibold text-green-700 shadow-sm">
                     Selected by customer
                   </span>
                 )}
@@ -580,7 +580,7 @@ const BookingPhotoUploadPanel = ({
                           alt={photo.caption || "Selected original"}
                           className="h-full w-full object-cover"
                         />
-                        <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-1 text-[10px] font-semibold text-[#80513d]">
+                        <span className="absolute left-2 top-2 rounded-full bg-white/30/30/30/95 px-2 py-1 text-[10px] font-semibold text-[#80513d]">
                           Original {index + 1}
                         </span>
                       </div>

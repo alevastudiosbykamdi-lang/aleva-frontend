@@ -26,10 +26,10 @@ import ServicesPage from "./pages/admins/website/home/Services/Index";
 import GalleryPage from "./pages/admins/website/home/gallery/Index";
 import BlogPage from "./pages/admins/website/content-management/Index";
 import BookingsPage from "./pages/admins/website/bookings/Index";
-import StudioBookingDetailsPage from "./pages/admins/website/bookings/StudioBookingDetailsPage";
 import ContactPage from "./pages/admins/contact/Index";
 import ComingSoonPage from "./components/shared/ComingSoon";
 import ServiceDetailPage from "./pages/admins/website/home/Services/service-detail/Index";
+import StudioBookingDetailPage from "./pages/admins/website/bookings/booking-details/Index";
 function App() {
   return (
     <Routes>
@@ -55,7 +55,7 @@ function App() {
           <Route path="/makeup-booking" element={<ComingSoonPage />} />
 <Route
   path="/bookings/:bookingId"
-  element={<StudioBookingDetailsPage />}
+  element={<StudioBookingDetailPage />}
 />
           <Route path="/create" element={<CreateProductPage />} />
 

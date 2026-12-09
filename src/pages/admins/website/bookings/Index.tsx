@@ -2,11 +2,10 @@
 import { useMemo, useState } from "react";
 import {
   useAdminStudioBookings,
-  type StudioAdminBooking,
+  // type StudioAdminBooking,
 } from "@/api/requests/bookings";
 import { DataTable } from "@/components/shared/table/DataTable";
 import { getStudioBookingColumns } from "@/data/table-colums/booking-column";
-import BookingDrawer from "../drawer/BookingDrawer";
 
 const PAGE_SIZE = 8;
 
@@ -14,25 +13,35 @@ export default function StudioBookingsPage() {
   const { data: bookings = [], isLoading, isError } = useAdminStudioBookings();
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedBooking, setSelectedBooking] =
-    useState<StudioAdminBooking | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  // const [selectedBooking, setSelectedBooking] =
+  //   useState<StudioAdminBooking | null>(null);
 
-  const columns = useMemo(
-    () =>
-      getStudioBookingColumns((booking) => {
-        setSelectedBooking(booking);
-        setDrawerOpen(true);
-      }),
-    [],
+const columns = useMemo(() => getStudioBookingColumns(), []);
+
+  const filteredBookings = useMemo(() => {
+    return [...bookings]
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() -
+          new Date(a.createdAt).getTime(),
+      )
+      .filter((booking) =>
+        booking.bookingReference
+          ?.toLowerCase()
+          .includes(search.trim().toLowerCase()),
+      );
+  }, [bookings, search]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredBookings.length / PAGE_SIZE),
   );
-
-  const totalPages = Math.max(1, Math.ceil(bookings.length / PAGE_SIZE));
 
   const rows = useMemo(() => {
     const startIndex = (currentPage - 1) * PAGE_SIZE;
-    return bookings.slice(startIndex, startIndex + PAGE_SIZE);
-  }, [bookings, currentPage]);
+    return filteredBookings.slice(startIndex, startIndex + PAGE_SIZE);
+  }, [filteredBookings, currentPage]);
 
   const stats = useMemo(
     () => [
@@ -74,7 +83,7 @@ export default function StudioBookingsPage() {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-xl border border-[#dcd1c2] bg-white p-4"
+            className="rounded-xl border border-[#dcd1c2] bg-white/30 p-4"
           >
             <p className="text-xs text-[#887a6d]">{stat.label}</p>
             <p className="mt-2 text-2xl font-semibold text-[#2c2825]">
@@ -84,14 +93,28 @@ export default function StudioBookingsPage() {
         ))}
       </div>
 
-      <div className="rounded-xl border border-[#dcd1c2] bg-white p-4">
+      <div className="rounded-xl border border-[#dcd1c2] bg-white/30 p-4">
         <div className="mb-5">
           <h2 className="text-sm font-semibold text-[#2c2825]">
             All bookings
           </h2>
           <p className="mt-1 text-xs text-[#887a6d]">
-            {bookings.length} booking{bookings.length === 1 ? "" : "s"} found
+            {filteredBookings.length} booking
+            {filteredBookings.length === 1 ? "" : "s"} found
           </p>
+        </div>
+
+        <div className="mb-5">
+          <input
+            type="text"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Search by booking reference..."
+            className="w-full max-w-sm rounded-lg border border-[#dcd1c2] px-4 py-2.5 text-sm text-[#2c2825] outline-none placeholder:text-[#a3988c] focus:border-[#9b654b]"
+          />
         </div>
 
         {isLoading ? (
@@ -102,13 +125,13 @@ export default function StudioBookingsPage() {
           <div className="py-12 text-center text-sm text-red-600">
             Unable to load bookings. Please try again.
           </div>
-        ) : bookings.length === 0 ? (
+        ) : filteredBookings.length === 0 ? (
           <div className="py-12 text-center">
             <p className="text-sm font-medium text-[#2c2825]">
-              No bookings yet
+              No bookings found
             </p>
             <p className="mt-1 text-xs text-[#887a6d]">
-              Customer bookings will appear here.
+              Try another booking reference.
             </p>
           </div>
         ) : (
@@ -122,11 +145,11 @@ export default function StudioBookingsPage() {
         )}
       </div>
 
-      <BookingDrawer
+      {/* <BookingDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         booking={selectedBooking}
-      />
+      /> */}
     </div>
   );
 }

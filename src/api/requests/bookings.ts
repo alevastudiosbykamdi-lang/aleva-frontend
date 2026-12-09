@@ -20,6 +20,11 @@ export type StudioPaymentStatus =
   | "rejected"
   | "failed";
 
+  export interface StudioAdminMood {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+}
 export interface StudioBookingFilters {
   status?: StudioBookingStatus;
   paymentStatus?: StudioPaymentStatus;
@@ -88,6 +93,7 @@ export interface StudioBookingFinancialSummary {
 export interface StudioAdminBooking {
   id: string;
   status: StudioBookingStatus;
+  bookingReference:string;
   submittedAt: string | null;
   items: StudioAdminBookingItem[];
   total: number | null;
@@ -138,6 +144,8 @@ export interface StudioAdminBooking {
     configuredPrice: number | null;
     makeupPriceSnapshot: number | null;
   }>;
+    moods: StudioAdminMood[];
+
   createdAt: string;
   updatedAt: string;
 }

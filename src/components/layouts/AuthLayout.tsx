@@ -16,7 +16,7 @@ const AuthLayout = ({ children, title }: AuthProps) => {
             <div className="flex items-center gap-2">
               <img className="w-14 h-14" src={logo} alt="logo" />
               <p className="font-semibold font-display text-3xl lg:text-[38px] text-[#002E21]">
-                SBS
+                Aleva
               </p>
             </div>
             <p className="font-medium font-display text-2xl lg:text-[32px] mt-4 text-[#1A1B1D]">

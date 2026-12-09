@@ -2,7 +2,6 @@
 import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
-  Camera,
   Mail,
   Phone,
   Sparkles,
@@ -52,36 +51,7 @@ const StudioBookingDetailsPage = () => {
 
   return (
     <div className="space-y-7 pb-10">
-      <div>
-        <Link
-          to="/bookings"
-          className="mb-5 inline-flex items-center gap-2 text-sm text-[#887a6d] transition hover:text-[#2c2825]"
-        >
-          <ArrowLeft size={16} />
-          Back to bookings
-        </Link>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-[#9b654b]">
-              <Camera size={15} />
-              Studio workspace
-            </div>
-
-            <h1 className="text-2xl font-semibold tracking-tight text-[#2c2825]">
-              Booking workspace
-            </h1>
-
-            <p className="mt-1 text-sm text-[#887a6d]">
-              Manage photos for this booking.
-            </p>
-          </div>
-
-          <span className="rounded-full border border-[#dcd1c2] bg-[#f8f1eb] px-4 py-2 text-xs font-medium capitalize text-[#9b654b]">
-            {booking.status.replaceAll("_", " ")}
-          </span>
-        </div>
-      </div>
 
       <section className="overflow-hidden rounded-2xl border border-[#e8dfd5] bg-white">
         <div className="border-b border-[#eee7df] bg-[#faf7f3] px-6 py-5">
